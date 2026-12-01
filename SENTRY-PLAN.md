@@ -29,7 +29,7 @@ VS Code extension: the core is a framework-agnostic TypeScript package (tooltrac
 ## Steps
 - [x] 1. Scaffold the project: npm init, TypeScript, Vite, Vitest; add a failing test and run it to confirm the harness works
 - [x] 2. Define the trace schema (CallRecord type: id, parentId, prompt, tool, args, files, approval, tokens, cost, timestamps) and a JSONL append/read/query module with tests
-- [ ] 3. Build the recorder: a small API that wraps tool execution, captures args/files/cost and writes to the local trace store; add tests for recording and querying
+- [x] 3. Build the recorder: a small API that wraps tool execution, captures args/files/cost and writes to the local trace store; add tests for recording and querying
 - [ ] 4. Build the causal timeline renderer: group calls into a parent/child graph and render it as a list/tree in the web UI
 - [ ] 5. Implement one-click replay: re-run a recorded call with its recorded args, capture the new result, and diff old vs new; add tests
 - [ ] 6. Add approval gates: pending/approved/denied states, replay only approved paths, and a UI toggle to approve/deny
