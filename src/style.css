@@ -1,0 +1,21 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0f1115; color: #e6e8ee; }
+header { padding: 24px 32px 8px; }
+h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+.sub { color: #8b90a0; margin: 4px 0 0; }
+.timeline { list-style: none; margin: 16px 0 0; padding: 0 32px 32px; }
+.row { position: relative; padding: 12px 16px 12px calc(16px + var(--depth) * 28px); border-left: 2px solid #2a2e3a; margin-left: calc(var(--depth) * 28px); background: #161922; border-radius: 8px; margin-bottom: 8px; }
+.row::before { content: ''; position: absolute; left: calc(-2px - 1px); top: 18px; width: 12px; height: 2px; background: #3a3f4e; }
+.head { display: flex; align-items: center; gap: 10px; }
+.tool { font-family: ui-monospace, monospace; font-weight: 600; color: #7dd3fc; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-pending { background: #3a2f14; color: #fbbf24; }
+.badge-approved { background: #14301f; color: #34d399; }
+.badge-denied { background: #3a1616; color: #f87171; }
+.cost, .tokens { margin-left: auto; font-size: 12px; color: #8b90a0; font-family: ui-monospace, monospace; }
+.tokens { margin-left: 0; }
+.prompt { margin-top: 6px; color: #c9cdd8; font-size: 14px; }
+.meta { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+.file { font-family: ui-monospace, monospace; font-size: 11px; background: #1f2430; color: #a5b4fc; padding: 2px 6px; border-radius: 4px; }
+.err { font-size: 11px; color: #f87171; }
