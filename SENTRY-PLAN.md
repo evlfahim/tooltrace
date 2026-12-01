@@ -38,3 +38,7 @@ VS Code extension: the core is a framework-agnostic TypeScript package (tooltrac
 - [x] 9. Add export: render a trace as Markdown/HTML and download it
 - [x] 10. Write the VS Code extension shell: package tooltrace-core, register a sidebar webview and commands (record, replay, export) that call the core
 - [x] 11. Write the README with how to run the app locally, how to run tests, and how to build/install the VS Code plugin
+- [ ] 12. Wire the web UI to TraceStore/Recorder (or a browser-safe shim) so records, approvals and filters persist across reloads
+- [ ] 13. Make replayCall diff real: compare files, tokens and cost, and report changed when any differ
+- [ ] 14. Make the VS Code extension replay/record use the recorded args and real result instead of stubs
+- [ ] 15. Harden store.readAll against malformed JSONL lines and guard cost filter inputs against NaN
