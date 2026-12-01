@@ -1,5 +1,6 @@
-import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries } from './core';
+import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries, filterRecords, distinctTools, distinctFiles } from './core';
 import type { CallRecord, ApprovalState } from './core';
+import type { FilterOptions } from './core';
 
 const app = document.getElementById('app')!;
 
@@ -10,16 +11,30 @@ let sample: CallRecord[] = [
   makeCallRecord({ id: 'd', traceId: 'demo', prompt: 'Run tests', tool: 'shell', args: { cmd: 'npm test' }, files: [], tokens: 0, cost: 0, startedAt: '2026-12-02T10:01:00Z', endedAt: '2026-12-02T10:01:05Z', result: '16 passed', approval: 'denied' }),
 ];
 
+let filter: FilterOptions = {};
+
+function setFilter(patch: Partial<FilterOptions>) {
+  filter = { ...filter, ...patch };
+  if (filter.text === '') delete filter.text;
+  if (filter.tool === '') delete filter.tool;
+  if (filter.file === '') delete filter.file;
+  if (!filter.approval) delete filter.approval;
+  if (filter.minCost === undefined || (filter.minCost as any) === '') delete filter.minCost;
+  if (filter.maxCost === undefined || (filter.maxCost as any) === '') delete filter.maxCost;
+  render();
+}
+
 function setApproval(id: string, approval: ApprovalState) {
   sample = sample.map((r) => (r.id === id ? { ...r, approval } : r));
   render();
 }
 
 function render() {
-  const roots = buildTimeline(sample);
+  const filtered = filterRecords(sample, filter);
+  const roots = buildTimeline(filtered);
   const flat = flattenTimeline(roots);
-  const approved = approvedRecords(sample);
-  const r = rollup(sample);
+  const approved = approvedRecords(filtered);
+  const r = rollup(filtered);
   const toolRows = sortedEntries(r.byTool).map(([k, t]) => `<tr><td>${escapeHtml(k)}</td><td>${t.calls}</td><td>${t.tokens}</td><td>$${t.cost.toFixed(3)}</td></tr>`).join('');
   const fileRows = sortedEntries(r.byFile).map(([k, t]) => `<tr><td>${escapeHtml(k)}</td><td>${t.calls}</td><td>${t.tokens}</td><td>$${t.cost.toFixed(3)}</td></tr>`).join('');
 
@@ -50,8 +65,17 @@ function render() {
   app.innerHTML = `
     <header>
       <h1>ToolTrace</h1>
-      <p class="sub">Causal timeline · ${sample.length} calls · ${roots.length} root(s) · ${approved.length} on approved path</p>
+      <p class="sub">Causal timeline · ${filtered.length}/${sample.length} calls · ${roots.length} root(s) · ${approved.length} on approved path</p>
     </header>
+    <section class="filters">
+      <input id="f-text" type="search" placeholder="Search prompt / tool / file…" value="${escapeHtml(filter.text ?? '')}">
+      <select id="f-tool"><option value="">All tools</option>${distinctTools(sample).map((t) => `<option value="${escapeHtml(t)}" ${filter.tool === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+      <select id="f-file"><option value="">All files</option>${distinctFiles(sample).map((f) => `<option value="${escapeHtml(f)}" ${filter.file === f ? 'selected' : ''}>${escapeHtml(f)}</option>`).join('')}</select>
+      <select id="f-approval"><option value="">Any approval</option><option value="approved" ${filter.approval === 'approved' ? 'selected' : ''}>approved</option><option value="pending" ${filter.approval === 'pending' ? 'selected' : ''}>pending</option><option value="denied" ${filter.approval === 'denied' ? 'selected' : ''}>denied</option></select>
+      <input id="f-min" type="number" step="0.001" placeholder="min $" value="${filter.minCost ?? ''}">
+      <input id="f-max" type="number" step="0.001" placeholder="max $" value="${filter.maxCost ?? ''}">
+      <button id="f-clear">Clear</button>
+    </section>
     <section class="summary">
       <h2>Cost / token rollup</h2>
       <p class="totals">Total: ${r.total.calls} calls · ${r.total.tokens} tokens · $${r.total.cost.toFixed(3)}</p>
@@ -62,6 +86,25 @@ function render() {
     </section>
     <ul class="timeline">${rows}</ul>
   `;
+
+  const bind = (id: string, fn: (v: string) => void) => {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const pos = (el as HTMLInputElement).selectionStart;
+      fn(el.value);
+      const again = document.getElementById(id) as HTMLInputElement | null;
+      if (again && pos !== null) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} }
+    });
+    el.addEventListener('change', () => fn(el.value));
+  };
+  bind('f-text', (v) => setFilter({ text: v }));
+  bind('f-tool', (v) => setFilter({ tool: v }));
+  bind('f-file', (v) => setFilter({ file: v }));
+  bind('f-approval', (v) => setFilter({ approval: (v || undefined) as ApprovalState | undefined }));
+  bind('f-min', (v) => setFilter({ minCost: v === '' ? undefined : Number(v) }));
+  bind('f-max', (v) => setFilter({ maxCost: v === '' ? undefined : Number(v) }));
+  document.getElementById('f-clear')?.addEventListener('click', () => { filter = {}; render(); });
 
   app.querySelectorAll<HTMLButtonElement>('button[data-id]').forEach((btn) => {
     btn.addEventListener('click', () => setApproval(btn.dataset.id!, btn.dataset.a as ApprovalState));

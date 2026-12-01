@@ -35,3 +35,8 @@ h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
 .summary th, .summary td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid #eee; }
 .summary th { color: #666; font-weight: 600; }
 @media (max-width: 800px) { .summary .cols { grid-template-columns: 1fr; } }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 32px 12px; }
+.filters input, .filters select { font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; border: 1px solid #2a2e3a; background: #161922; color: #e6e8ee; }
+.filters input[type=search] { flex: 1 1 220px; }
+.filters input[type=number] { width: 90px; }
+.filters button { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #444; background: #1c1c22; color: #ddd; cursor: pointer; }
