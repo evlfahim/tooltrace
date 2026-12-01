@@ -16,17 +16,34 @@ export interface ReplayResult {
   diff: ReplayDiff;
 }
 
+export interface ReplayOptions {
+  /** Files touched by the re-run (compared against record.files). */
+  files?: string[];
+  /** Tokens consumed by the re-run (compared against record.tokens). */
+  tokens?: number;
+  /** Cost of the re-run (compared against record.cost). */
+  cost?: number;
+}
+
 function jsonEqual(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+}
+
+function filesEqual(a: string[] | undefined, b: string[] | undefined): boolean {
+  const x = [...(a ?? [])].sort();
+  const y = [...(b ?? [])].sort();
+  return x.length === y.length && x.every((v, i) => v === y[i]);
 }
 
 /**
  * Re-run a recorded call with its recorded args and diff old vs new.
  * `fn` receives the recorded args and returns the new result (or throws).
+ * Pass `opts.files/tokens/cost` to compare those dimensions too.
  */
 export async function replayCall(
   record: CallRecord,
   fn: (args: unknown) => Promise<unknown> | unknown,
+  opts: ReplayOptions = {},
 ): Promise<ReplayResult> {
   let newResult: unknown;
   let newError: string | undefined;
@@ -35,15 +52,23 @@ export async function replayCall(
   } catch (err: any) {
     newError = err?.message ?? String(err);
   }
+  const newFiles = opts.files ?? record.files;
+  const newTokens = opts.tokens ?? record.tokens;
+  const newCost = opts.cost ?? record.cost;
   const diff: ReplayDiff = {
     resultChanged: !jsonEqual(record.result, newResult),
     errorChanged: (record.error ?? null) !== (newError ?? null),
-    filesChanged: false, // files are not re-captured by the replay fn; see note
-    tokensDelta: 0,
-    costDelta: 0,
+    filesChanged: !filesEqual(record.files, newFiles),
+    tokensDelta: newTokens - record.tokens,
+    costDelta: newCost - record.cost,
     identical: false,
   };
-  diff.identical = !diff.resultChanged && !diff.errorChanged;
+  diff.identical =
+    !diff.resultChanged &&
+    !diff.errorChanged &&
+    !diff.filesChanged &&
+    diff.tokensDelta === 0 &&
+    Math.abs(diff.costDelta) < 1e-12;
   return { record, newResult, newError, diff };
 }
 

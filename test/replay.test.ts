@@ -46,3 +46,28 @@ describe('replayRecord', () => {
     expect(nr.result).toEqual({ answer: 42 });
   });
 });
+
+describe('replayCall diff dimensions', () => {
+  it('detects file changes', async () => {
+    const r = await replayCall(base(), async () => ({ answer: 42 }), { files: ['a.ts'] });
+    expect(r.diff.filesChanged).toBe(true);
+    expect(r.diff.identical).toBe(false);
+  });
+
+  it('detects token and cost deltas', async () => {
+    const r = await replayCall(base(), async () => ({ answer: 42 }), { tokens: 15, cost: 0.02 });
+    expect(r.diff.tokensDelta).toBe(5);
+    expect(r.diff.costDelta).toBeCloseTo(0.01);
+    expect(r.diff.identical).toBe(false);
+  });
+
+  it('reports identical when files/tokens/cost match', async () => {
+    const r = await replayCall(base(), async () => ({ answer: 42 }), { files: [], tokens: 10, cost: 0.01 });
+    expect(r.diff.identical).toBe(true);
+  });
+
+  it('is not identical when only cost differs', async () => {
+    const r = await replayCall(base(), async () => ({ answer: 42 }), { cost: 0.02 });
+    expect(r.diff.identical).toBe(false);
+  });
+});
