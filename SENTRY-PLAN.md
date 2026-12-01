@@ -27,7 +27,7 @@ TypeScript/Node (core library) + plain web UI (Vite + vanilla TS), local JSONL s
 VS Code extension: the core is a framework-agnostic TypeScript package (tooltrace-core) with a clean API (record, query, replay, export); the extension is a thin shell that registers a sidebar webview and commands calling into the core, so the same core can later be embedded in other editors or CLIs
 
 ## Steps
-- [ ] 1. Scaffold the project: npm init, TypeScript, Vite, Vitest; add a failing test and run it to confirm the harness works
+- [x] 1. Scaffold the project: npm init, TypeScript, Vite, Vitest; add a failing test and run it to confirm the harness works
 - [ ] 2. Define the trace schema (CallRecord type: id, parentId, prompt, tool, args, files, approval, tokens, cost, timestamps) and a JSONL append/read/query module with tests
 - [ ] 3. Build the recorder: a small API that wraps tool execution, captures args/files/cost and writes to the local trace store; add tests for recording and querying
 - [ ] 4. Build the causal timeline renderer: group calls into a parent/child graph and render it as a list/tree in the web UI
