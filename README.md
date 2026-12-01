@@ -41,7 +41,7 @@ npm --prefix packages/vscode-extension install
 npm run dev
 ```
 
-Then open the printed local URL (default `http://localhost:5173`). The app reads/writes a local JSONL trace store and renders the timeline, rollup, filters and export buttons.
+Then open the printed local URL (default `http://localhost:5173`). The web UI uses a browser-safe shim (`src/browser-store.ts`, `BrowserTraceStore`) backed by `localStorage` so records, approvals and filters persist across reloads; the Node `TraceStore` (JSONL) is used by the core library and VS Code extension. The app renders the timeline, rollup, filters and export buttons.
 
 ## Run tests
 
