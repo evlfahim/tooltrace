@@ -37,4 +37,4 @@ VS Code extension: the core is a framework-agnostic TypeScript package (tooltrac
 - [x] 8. Add search/filter: filter traces by tool, file, approval status and cost range
 - [x] 9. Add export: render a trace as Markdown/HTML and download it
 - [x] 10. Write the VS Code extension shell: package tooltrace-core, register a sidebar webview and commands (record, replay, export) that call the core
-- [ ] 11. Write the README with how to run the app locally, how to run tests, and how to build/install the VS Code plugin
+- [x] 11. Write the README with how to run the app locally, how to run tests, and how to build/install the VS Code plugin
