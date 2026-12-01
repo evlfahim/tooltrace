@@ -28,8 +28,8 @@ function setFilter(patch: Partial<FilterOptions>) {
   if (filter.tool === '') delete filter.tool;
   if (filter.file === '') delete filter.file;
   if (!filter.approval) delete filter.approval;
-  if (filter.minCost === undefined || (filter.minCost as any) === '') delete filter.minCost;
-  if (filter.maxCost === undefined || (filter.maxCost as any) === '') delete filter.maxCost;
+  if (filter.minCost === undefined || !Number.isFinite(filter.minCost)) delete filter.minCost;
+  if (filter.maxCost === undefined || !Number.isFinite(filter.maxCost)) delete filter.maxCost;
   saveFilter();
   render();
 }
@@ -117,8 +117,8 @@ function render() {
   bind('f-tool', (v) => setFilter({ tool: v }));
   bind('f-file', (v) => setFilter({ file: v }));
   bind('f-approval', (v) => setFilter({ approval: (v || undefined) as ApprovalState | undefined }));
-  bind('f-min', (v) => setFilter({ minCost: v === '' ? undefined : Number(v) }));
-  bind('f-max', (v) => setFilter({ maxCost: v === '' ? undefined : Number(v) }));
+  bind('f-min', (v) => setFilter({ minCost: v === '' ? undefined : (Number.isFinite(Number(v)) ? Number(v) : undefined) }));
+  bind('f-max', (v) => setFilter({ maxCost: v === '' ? undefined : (Number.isFinite(Number(v)) ? Number(v) : undefined) }));
   document.getElementById('f-clear')?.addEventListener('click', () => { filter = {}; saveFilter(); render(); });
 
   document.getElementById('export-md')?.addEventListener('click', () => download('tooltrace.md', renderMarkdown(filtered, 'ToolTrace'), 'text/markdown'));

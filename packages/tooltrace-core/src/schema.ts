@@ -67,12 +67,23 @@ export interface QueryFilter {
   maxCost?: number;
 }
 
+function finite(n: unknown): n is number {
+  return typeof n === 'number' && Number.isFinite(n);
+}
+
 export function matchesFilter(rec: CallRecord, f: QueryFilter): boolean {
   if (f.traceId && rec.traceId !== f.traceId) return false;
   if (f.tool && rec.tool !== f.tool) return false;
   if (f.file && !rec.files.includes(f.file)) return false;
   if (f.approval && rec.approval !== f.approval) return false;
-  if (f.minCost !== undefined && rec.cost < f.minCost) return false;
-  if (f.maxCost !== undefined && rec.cost > f.maxCost) return false;
+  if (finite(f.minCost) && rec.cost < f.minCost) return false;
+  if (finite(f.maxCost) && rec.cost > f.maxCost) return false;
   return true;
+}
+
+/** Minimal structural validation for a parsed record. */
+export function isCallRecord(x: unknown): x is CallRecord {
+  if (!x || typeof x !== 'object') return false;
+  const r = x as Record<string, unknown>;
+  return typeof r.id === 'string' && typeof r.traceId === 'string' && typeof r.prompt === 'string' && typeof r.tool === 'string' && Array.isArray(r.files) && typeof r.cost === 'number' && typeof r.tokens === 'number';
 }

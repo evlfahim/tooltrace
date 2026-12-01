@@ -1,5 +1,5 @@
 import type { CallRecord, NewCallRecord, QueryFilter } from '../packages/tooltrace-core/src/schema';
-import { makeCallRecord, matchesFilter } from '../packages/tooltrace-core/src/schema';
+import { makeCallRecord, matchesFilter, isCallRecord } from '../packages/tooltrace-core/src/schema';
 
 const KEY = 'tooltrace.records.v1';
 
@@ -12,7 +12,7 @@ export class BrowserTraceStore {
       const raw = localStorage.getItem(this.key);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.filter(isCallRecord) : [];
     } catch {
       return [];
     }

@@ -72,3 +72,24 @@ describe('TraceStore', () => {
     expect(await store.updateApproval('nope', 'approved')).toBeNull();
   });
 });
+
+describe('malformed JSONL tolerance', () => {
+  it('skips bad lines and non-record objects', async () => {
+    const { writeFile, mkdir } = await import('node:fs/promises');
+    const { dirname } = await import('node:path');
+    await mkdir(dirname(store.path), { recursive: true });
+    await writeFile(store.path, 'not json\n{"id":"x"}\n' + JSON.stringify(makeCallRecord({ traceId: 't', prompt: 'p', tool: 'search', args: {} })) + '\n', 'utf8');
+    const all = await store.readAll();
+    expect(all).toHaveLength(1);
+    expect(all[0].tool).toBe('search');
+  });
+});
+
+describe('cost filter NaN guard', () => {
+  it('ignores NaN min/max cost', () => {
+    const rec = makeCallRecord({ traceId: 't', prompt: 'p', tool: 'search', args: {}, cost: 0.5 });
+    expect(matchesFilter(rec, { minCost: NaN })).toBe(true);
+    expect(matchesFilter(rec, { maxCost: NaN })).toBe(true);
+    expect(matchesFilter(rec, { minCost: 0.4, maxCost: 0.6 })).toBe(true);
+  });
+});

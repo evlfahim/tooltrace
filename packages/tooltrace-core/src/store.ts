@@ -1,6 +1,6 @@
 import { appendFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { CallRecord, NewCallRecord, QueryFilter, makeCallRecord, matchesFilter } from './schema';
+import { CallRecord, NewCallRecord, QueryFilter, makeCallRecord, matchesFilter, isCallRecord } from './schema';
 
 export class TraceStore {
   constructor(public readonly path: string) {}
@@ -24,7 +24,12 @@ export class TraceStore {
     for (const line of raw.split('\n')) {
       const trimmed = line.trim();
       if (!trimmed) continue;
-      out.push(JSON.parse(trimmed) as CallRecord);
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (isCallRecord(parsed)) out.push(parsed);
+      } catch {
+        // skip malformed line
+      }
     }
     return out;
   }
