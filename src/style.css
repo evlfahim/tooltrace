@@ -19,3 +19,11 @@ h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
 .meta { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
 .file { font-family: ui-monospace, monospace; font-size: 11px; background: #1f2430; color: #a5b4fc; padding: 2px 6px; border-radius: 4px; }
 .err { font-size: 11px; color: #f87171; }
+
+.row.blocked { opacity: 0.65; }
+.row .actions { display: flex; gap: 6px; margin-top: 6px; }
+.row .actions button { font: inherit; font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid #444; background: #1c1c22; color: #ddd; cursor: pointer; }
+.row .actions button:hover:not(:disabled) { background: #2a2a33; }
+.row .actions button:disabled { opacity: 0.35; cursor: default; }
+.path-ok { color: #4ade80; font-size: 11px; }
+.path-blocked { color: #f87171; font-size: 11px; }

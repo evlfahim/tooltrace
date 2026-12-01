@@ -32,7 +32,7 @@ VS Code extension: the core is a framework-agnostic TypeScript package (tooltrac
 - [x] 3. Build the recorder: a small API that wraps tool execution, captures args/files/cost and writes to the local trace store; add tests for recording and querying
 - [x] 4. Build the causal timeline renderer: group calls into a parent/child graph and render it as a list/tree in the web UI
 - [x] 5. Implement one-click replay: re-run a recorded call with its recorded args, capture the new result, and diff old vs new; add tests
-- [ ] 6. Add approval gates: pending/approved/denied states, replay only approved paths, and a UI toggle to approve/deny
+- [x] 6. Add approval gates: pending/approved/denied states, replay only approved paths, and a UI toggle to approve/deny
 - [ ] 7. Add cost/token rollup: per-trace, per-tool and per-file totals with a summary panel
 - [ ] 8. Add search/filter: filter traces by tool, file, approval status and cost range
 - [ ] 9. Add export: render a trace as Markdown/HTML and download it
