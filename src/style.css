@@ -27,3 +27,11 @@ h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
 .row .actions button:disabled { opacity: 0.35; cursor: default; }
 .path-ok { color: #4ade80; font-size: 11px; }
 .path-blocked { color: #f87171; font-size: 11px; }
+.summary { margin: 1.5rem 0; }
+.summary h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+.summary .totals { font-weight: 600; color: #0a7; }
+.summary .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.summary table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.summary th, .summary td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid #eee; }
+.summary th { color: #666; font-weight: 600; }
+@media (max-width: 800px) { .summary .cols { grid-template-columns: 1fr; } }

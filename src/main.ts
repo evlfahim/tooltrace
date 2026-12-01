@@ -1,4 +1,4 @@
-import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords } from './core';
+import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries } from './core';
 import type { CallRecord, ApprovalState } from './core';
 
 const app = document.getElementById('app')!;
@@ -19,6 +19,9 @@ function render() {
   const roots = buildTimeline(sample);
   const flat = flattenTimeline(roots);
   const approved = approvedRecords(sample);
+  const r = rollup(sample);
+  const toolRows = sortedEntries(r.byTool).map(([k, t]) => `<tr><td>${escapeHtml(k)}</td><td>${t.calls}</td><td>${t.tokens}</td><td>$${t.cost.toFixed(3)}</td></tr>`).join('');
+  const fileRows = sortedEntries(r.byFile).map(([k, t]) => `<tr><td>${escapeHtml(k)}</td><td>${t.calls}</td><td>${t.tokens}</td><td>$${t.cost.toFixed(3)}</td></tr>`).join('');
 
   const rows = flat.map(({ node, depth }) => {
     const r = node.record;
@@ -49,6 +52,14 @@ function render() {
       <h1>ToolTrace</h1>
       <p class="sub">Causal timeline · ${sample.length} calls · ${roots.length} root(s) · ${approved.length} on approved path</p>
     </header>
+    <section class="summary">
+      <h2>Cost / token rollup</h2>
+      <p class="totals">Total: ${r.total.calls} calls · ${r.total.tokens} tokens · $${r.total.cost.toFixed(3)}</p>
+      <div class="cols">
+        <div><h3>By tool</h3><table><thead><tr><th>Tool</th><th>Calls</th><th>Tokens</th><th>Cost</th></tr></thead><tbody>${toolRows}</tbody></table></div>
+        <div><h3>By file</h3><table><thead><tr><th>File</th><th>Calls</th><th>Tokens</th><th>Cost</th></tr></thead><tbody>${fileRows}</tbody></table></div>
+      </div>
+    </section>
     <ul class="timeline">${rows}</ul>
   `;
 
