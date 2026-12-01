@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { replayCall, replayRecord } from '../src/core/replay';
-import { makeCallRecord } from '../src/core/schema';
+import { replayCall, replayRecord } from '../packages/tooltrace-core/src/replay';
+import { makeCallRecord } from '../packages/tooltrace-core/src/schema';
 
 const base = () =>
   makeCallRecord({

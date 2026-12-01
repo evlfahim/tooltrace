@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildTimeline, flattenTimeline } from '../src/core/timeline';
-import { makeCallRecord } from '../src/core/schema';
+import { buildTimeline, flattenTimeline } from '../packages/tooltrace-core/src/timeline';
+import { makeCallRecord } from '../packages/tooltrace-core/src/schema';
 
 const rec = (id: string, parentId: string | null, startedAt: string) =>
   makeCallRecord({ id, parentId, traceId: 't1', prompt: 'p', tool: 'tool', args: {}, startedAt });

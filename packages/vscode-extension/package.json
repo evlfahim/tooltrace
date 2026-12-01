@@ -1,0 +1,34 @@
+{
+  "name": "tooltrace-vscode",
+  "displayName": "ToolTrace",
+  "description": "Local-first, replayable timeline of AI tool calls",
+  "version": "0.1.0",
+  "publisher": "tooltrace",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Productivity"],
+  "activationEvents": ["onView:tooltrace.sidebar", "onCommand:tooltrace.record", "onCommand:tooltrace.replay", "onCommand:tooltrace.export"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [{ "id": "tooltrace.sidebar", "name": "ToolTrace" }]
+    },
+    "commands": [
+      { "command": "tooltrace.record", "title": "ToolTrace: Record a call" },
+      { "command": "tooltrace.replay", "title": "ToolTrace: Replay last call" },
+      { "command": "tooltrace.export", "title": "ToolTrace: Export trace (Markdown)" }
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "tooltrace-core": "file:../tooltrace-core"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

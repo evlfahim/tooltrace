@@ -1,6 +1,6 @@
-import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries, filterRecords, distinctTools, distinctFiles, renderMarkdown, renderHtml } from './core';
-import type { CallRecord, ApprovalState } from './core';
-import type { FilterOptions } from './core';
+import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries, filterRecords, distinctTools, distinctFiles, renderMarkdown, renderHtml } from '../packages/tooltrace-core/src';
+import type { CallRecord, ApprovalState } from '../packages/tooltrace-core/src';
+import type { FilterOptions } from '../packages/tooltrace-core/src';
 
 const app = document.getElementById('app')!;
 

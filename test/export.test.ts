@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { renderMarkdown, renderHtml, makeCallRecord } from '../src/core';
+import { renderMarkdown, renderHtml, makeCallRecord } from '../packages/tooltrace-core/src';
 
 const rec = (over: Partial<Parameters<typeof makeCallRecord>[0]>) =>
   makeCallRecord({ traceId: 't', prompt: 'p', tool: 'tool', args: { a: 1 }, ...over });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { makeCallRecord } from '../src/core/schema';
-import { filterRecords, distinctTools, distinctFiles } from '../src/core/filter';
+import { makeCallRecord } from '../packages/tooltrace-core/src/schema';
+import { filterRecords, distinctTools, distinctFiles } from '../packages/tooltrace-core/src/filter';
 
 const recs = [
   makeCallRecord({ id: '1', traceId: 't', prompt: 'Summarize repo', tool: 'read_file', args: {}, files: ['README.md'], cost: 0.002, approval: 'approved' }),

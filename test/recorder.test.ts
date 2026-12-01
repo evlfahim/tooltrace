@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TraceStore } from '../src/core/store';
-import { Recorder } from '../src/core/recorder';
+import { TraceStore } from '../packages/tooltrace-core/src/store';
+import { Recorder } from '../packages/tooltrace-core/src/recorder';
 
 let dir: string;
 let store: TraceStore;

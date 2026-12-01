@@ -6,13 +6,16 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run build:core && npm run build:ext && tsc --noEmit && vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:core": "npm --prefix packages/tooltrace-core run build",
+    "build:ext": "npm --prefix packages/vscode-extension run build"
   },
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/vscode": "^1.146.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

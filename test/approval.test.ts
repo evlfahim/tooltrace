@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { makeCallRecord } from '../src/core/schema';
-import { isApprovedPath, approvedPath, approvedRecords } from '../src/core/approval';
+import { makeCallRecord } from '../packages/tooltrace-core/src/schema';
+import { isApprovedPath, approvedPath, approvedRecords } from '../packages/tooltrace-core/src/approval';
 
 const rec = (id: string, parentId: string | null, approval: any) =>
   makeCallRecord({ id, parentId, traceId: 't', prompt: 'p', tool: 'tool', args: {}, approval });
