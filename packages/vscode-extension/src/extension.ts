@@ -24,7 +24,6 @@ function renderHtml(records: any[]): string {
   const flat = flattenTimeline(buildTimeline(records));
   const rows = flat.map(({ node, depth }) => {
     const rec = node.record;
-    const indent = '&nbsp;'.repeat(depth * 4);
     return `<li style="margin-left:${depth * 16}px"><strong>${escapeHtml(rec.tool)}</strong> <span class="badge">${rec.approval}</span> <span class="cost">$${rec.cost.toFixed(3)}</span> · ${rec.tokens} tok<br/><span class="prompt">${escapeHtml(rec.prompt)}</span></li>`;
   }).join('');
   const byTool = sortedEntries(r.byTool).map(([t, s]) => `<tr><td>${escapeHtml(t)}</td><td>${s.calls}</td><td>${s.tokens}</td><td>$${s.cost.toFixed(3)}</td></tr>`).join('');
@@ -48,6 +47,18 @@ function escapeHtml(s: string): string {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }
 
+function parseJson(input: string, fallback: unknown): unknown {
+  const trimmed = input.trim();
+  if (!trimmed) return fallback;
+  try { return JSON.parse(trimmed); } catch { return trimmed; }
+}
+
+function parseNumber(input: string | undefined, fallback: number): number {
+  if (input === undefined || input.trim() === '') return fallback;
+  const n = Number(input);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 async function refresh(context: vscode.ExtensionContext) {
   if (sidebarView) sidebarView.webview.html = renderHtml(await loadRecords(context));
 }
@@ -63,10 +74,25 @@ export async function activate(context: vscode.ExtensionContext) {
       if (!tool) return;
       const prompt = await vscode.window.showInputBox({ prompt: 'Prompt / description' });
       if (!prompt) return;
+      const argsRaw = await vscode.window.showInputBox({ prompt: 'Args (JSON)', value: '{}' });
+      if (argsRaw === undefined) return;
+      const args = parseJson(argsRaw, {});
+      const filesRaw = await vscode.window.showInputBox({ prompt: 'Files touched (comma-separated, optional)' });
+      const files = filesRaw ? filesRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+      const tokensRaw = await vscode.window.showInputBox({ prompt: 'Tokens (number)', value: '0' });
+      const tokens = parseNumber(tokensRaw, 0);
+      const costRaw = await vscode.window.showInputBox({ prompt: 'Cost in USD (number)', value: '0' });
+      const cost = parseNumber(costRaw, 0);
+      const resultRaw = await vscode.window.showInputBox({ prompt: 'Result (JSON, optional)' });
+      const result = resultRaw === undefined || resultRaw.trim() === '' ? undefined : parseJson(resultRaw, resultRaw);
+
       const store = new TraceStore(tracePath(context));
       const recorder = new Recorder(store);
-      await recorder.run({ traceId, prompt, tool, args: { prompt } }, async () => ({ ok: true }));
-      vscode.window.showInformationMessage(`ToolTrace: recorded ${tool}`);
+      const rec = await recorder.run(
+        { traceId, prompt, tool, args, files, tokens, cost },
+        async () => result,
+      );
+      vscode.window.showInformationMessage(`ToolTrace: recorded ${tool} (${rec.id})`);
       await refresh(context);
     }),
     vscode.commands.registerCommand('tooltrace.replay', async () => {
@@ -74,8 +100,41 @@ export async function activate(context: vscode.ExtensionContext) {
       const all = await store.readAll();
       const last = all[all.length - 1];
       if (!last) { vscode.window.showWarningMessage('ToolTrace: no calls to replay'); return; }
-      const result = await replayCall(last, async () => ({ ok: true }));
-      vscode.window.showInformationMessage(`ToolTrace: replay ${result.diff.identical ? 'identical' : 'changed'}`);
+
+      const resultRaw = await vscode.window.showInputBox({
+        prompt: `Re-run ${last.tool} with recorded args — new result (JSON, blank = recorded result)`,
+        value: '',
+      });
+      if (resultRaw === undefined) return;
+      const newResult = resultRaw.trim() === '' ? last.result : parseJson(resultRaw, resultRaw);
+      const tokensRaw = await vscode.window.showInputBox({ prompt: 'New tokens (blank = recorded)', value: String(last.tokens) });
+      if (tokensRaw === undefined) return;
+      const newTokens = parseNumber(tokensRaw, last.tokens);
+      const costRaw = await vscode.window.showInputBox({ prompt: 'New cost (blank = recorded)', value: String(last.cost) });
+      if (costRaw === undefined) return;
+      const newCost = parseNumber(costRaw, last.cost);
+      const filesRaw = await vscode.window.showInputBox({ prompt: 'New files (comma-separated, blank = recorded)', value: last.files.join(', ') });
+      if (filesRaw === undefined) return;
+      const newFiles = filesRaw.trim() === '' ? last.files : filesRaw.split(',').map((s) => s.trim()).filter(Boolean);
+
+      const result = await replayCall(
+        last,
+        async (args) => {
+          // Re-run with the recorded args; the user supplies the re-run output.
+          void args;
+          return newResult;
+        },
+        { files: newFiles, tokens: newTokens, cost: newCost },
+      );
+      const d = result.diff;
+      const parts = [
+        d.resultChanged ? 'result changed' : 'result same',
+        d.errorChanged ? 'error changed' : 'error same',
+        d.filesChanged ? 'files changed' : 'files same',
+        `tokens Δ${d.tokensDelta}`,
+        `cost Δ${d.costDelta.toFixed(4)}`,
+      ];
+      vscode.window.showInformationMessage(`ToolTrace: replay ${d.identical ? 'identical' : 'changed'} — ${parts.join(', ')}`);
       await refresh(context);
     }),
     vscode.commands.registerCommand('tooltrace.export', async () => {
@@ -97,7 +156,6 @@ export async function activate(context: vscode.ExtensionContext) {
       },
     }),
   );
-
 }
 
 export function deactivate() {}
