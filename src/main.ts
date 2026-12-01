@@ -1,4 +1,4 @@
-import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries, filterRecords, distinctTools, distinctFiles } from './core';
+import { buildTimeline, flattenTimeline, makeCallRecord, isApprovedPath, approvedRecords, rollup, sortedEntries, filterRecords, distinctTools, distinctFiles, renderMarkdown, renderHtml } from './core';
 import type { CallRecord, ApprovalState } from './core';
 import type { FilterOptions } from './core';
 
@@ -66,6 +66,10 @@ function render() {
     <header>
       <h1>ToolTrace</h1>
       <p class="sub">Causal timeline · ${filtered.length}/${sample.length} calls · ${roots.length} root(s) · ${approved.length} on approved path</p>
+      <div class="export-actions">
+        <button id="export-md">Export Markdown</button>
+        <button id="export-html">Export HTML</button>
+      </div>
     </header>
     <section class="filters">
       <input id="f-text" type="search" placeholder="Search prompt / tool / file…" value="${escapeHtml(filter.text ?? '')}">
@@ -106,9 +110,20 @@ function render() {
   bind('f-max', (v) => setFilter({ maxCost: v === '' ? undefined : Number(v) }));
   document.getElementById('f-clear')?.addEventListener('click', () => { filter = {}; render(); });
 
+  document.getElementById('export-md')?.addEventListener('click', () => download('tooltrace.md', renderMarkdown(filtered, 'ToolTrace'), 'text/markdown'));
+  document.getElementById('export-html')?.addEventListener('click', () => download('tooltrace.html', renderHtml(filtered, 'ToolTrace'), 'text/html'));
+
   app.querySelectorAll<HTMLButtonElement>('button[data-id]').forEach((btn) => {
     btn.addEventListener('click', () => setApproval(btn.dataset.id!, btn.dataset.a as ApprovalState));
   });
+}
+
+function download(filename: string, content: string, type: string) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
 }
 
 const approvalClass = (s: string) => `badge badge-${s}`;
